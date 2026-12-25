@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор обращений — заявления, претензии и жалобы офлайн</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1120;
+    --bg-soft: #141a2e;
+    --panel: #ffffff;
+    --ink: #1a2030;
+    --muted: #667089;
+    --line: #dfe4ee;
+    --accent: #3f6df5;
+    --accent-2: #7a4df5;
+    --accent-soft: #eef2ff;
+    --ok: #0f7a3d;
+    --ok-bg: #e8f5ec;
+    --warn: #8a5a00;
+    --warn-bg: #fff4dd;
+    --fail: #b42318;
+    --fail-bg: #fdecea;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 8% -10%, rgba(63, 109, 245, .28), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(122, 77, 245, .22), transparent 55%),
+      var(--bg);
+    color: #e8ecf7;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 26px 24px 64px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; flex: none; border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+    box-shadow: 0 10px 26px rgba(63, 109, 245, .45);
+  }
+  .brand h1 { margin: 0; font-size: 1.42rem; line-height: 1.15; letter-spacing: -.01em; }
+  .brand p { margin: 3px 0 0; color: #aab4cf; font-size: .9rem; }
+  .top-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+    font-size: .82rem; color: #cbd5ef; background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .12); white-space: nowrap;
+  }
+  .pill b { color: #fff; font-weight: 600; }
+  .top-links a {
+    color: #dbe4ff; text-decoration: none; padding: 7px 13px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); font-size: .88rem;
+  }
+  .top-links a:hover { background: rgba(255, 255, 255, .13); }
+
+  .layout { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .panel {
+    background: var(--panel); color: var(--ink); border-radius: 20px; padding: 20px 20px 22px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .45);
+  }
+  .panel + .panel { margin-top: 18px; }
+
+  .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .type {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px;
+    padding: 9px 10px 8px; cursor: pointer; font: inherit; line-height: 1.25;
+    transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .type:hover { transform: translateY(-1px); border-color: #b9c6ea; box-shadow: 0 8px 18px rgba(30, 50, 120, .12); }
+  .type:focus-visible { outline: 3px solid rgba(63, 109, 245, .4); outline-offset: 2px; }
+  .type strong { font-size: .82rem; font-weight: 700; }
+  .type span { font-size: .7rem; color: var(--muted); }
+  .type[aria-pressed="true"] {
+    border-color: var(--accent); background: linear-gradient(180deg, #f3f6ff, #e9efff);
+    box-shadow: 0 8px 20px rgba(63, 109, 245, .22);
+  }
+  .type[aria-pressed="true"] strong { color: #1f3fae; }
+
+  .section-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; margin: 18px 0 8px; }
+
+  form#form fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  form#form legend {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+    font-weight: 700; padding: 0; margin: 14px 0 8px;
+  }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: .8rem; font-weight: 600; color: #364056; margin-bottom: 4px; }
+  .field .req { color: #c0352b; }
+  .field input, .field select, .field textarea {
+    width: 100%; font: inherit; font-size: .9rem; color: var(--ink); background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  }
+  .field textarea { resize: vertical; min-height: 62px; line-height: 1.45; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 3px solid rgba(63, 109, 245, .22); outline-offset: 1px; border-color: var(--accent);
+  }
+  .hint { margin: 4px 0 0; font-size: .76rem; color: var(--muted); }
+  .hint.ok { color: var(--ok); }
+  .hint.fail { color: var(--fail); }
+  .hint.warn { color: var(--warn); }
+
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .btn {
+    font: inherit; font-size: .88rem; border-radius: 10px; padding: 9px 14px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 500;
+    transition: transform .1s ease, background .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { background: #f3f5fa; }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 3px solid rgba(63, 109, 245, .4); outline-offset: 2px; }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent;
+    color: #fff; font-weight: 600; box-shadow: 0 8px 20px rgba(63, 109, 245, .32);
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.big { padding: 10px 16px; }
+
+  .right-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 16px; padding: 10px 12px;
+  }
+  .toolbar .btn { background: rgba(255, 255, 255, .92); border-color: transparent; }
+  .toolbar .btn:hover { background: #fff; }
+  .toolbar .spacer { flex: 1; }
+
+  .status { border-radius: 12px; padding: 9px 14px; font-size: .86rem; font-weight: 600; }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.warn { background: var(--warn-bg); color: var(--warn); }
+
+  .paper-scroll { overflow-x: auto; }
+  .paper {
+    background: #fff; color: #14181f; border-radius: 6px; padding: 46px 50px 52px;
+    min-height: 620px; box-shadow: 0 26px 60px rgba(0, 0, 0, .5), 0 2px 0 rgba(0, 0, 0, .04);
+    font-family: Georgia, "Times New Roman", "PT Serif", serif; font-size: 15.5px; line-height: 1.62;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+
+  .help { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); border-radius: 16px; padding: 14px 18px; color: #d6def4; font-size: .88rem; }
+  .help h2 { margin: 0 0 6px; font-size: .95rem; color: #fff; }
+  .help p { margin: 6px 0; }
+  .help b { color: #fff; }
+  .checks { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; }
+  .checks .hint { margin: 0; }
+
+  footer.foot { margin-top: 26px; color: #9aa5c2; font-size: .8rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0;
+    background: #10162b; color: #fff; border: 1px solid rgba(255, 255, 255, .18); padding: 10px 18px;
+    border-radius: 999px; font-size: .88rem; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5); z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .paper { padding: 28px 22px 34px; font-size: 14.5px; }
+    .wrap { padding: 18px 14px 48px; }
+  }
+  @media (max-width: 520px) {
+    .types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .brand h1 { font-size: 1.18rem; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    header.top, .panel, .toolbar, .status, .help, footer.foot, .toast, .checks { display: none !important; }
+    .layout { display: block; }
+    .right-col { display: block; }
+    .paper {
+      box-shadow: none; border-radius: 0; padding: 0; margin: 0; min-height: 0;
+      font-size: 13pt; line-height: 1.5; color: #000; white-space: pre-wrap;
+    }
+    .paper-scroll { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">КО</div>
+      <div>
+        <h1>Конструктор обращений</h1>
+        <p>Заявления, претензии и жалобы по российским законам — в одном HTML-файле</p>
+      </div>
+    </div>
+    <div class="top-links">
+      <span class="pill"><b>1 файл</b> · работает офлайн</span>
+      <span class="pill">ничего никуда не отправляется</span>
+      <a href="index.html">Валидатор реквизитов →</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="left-col">
+      <section class="panel" aria-label="Параметры документа">
+        <div class="section-title" style="margin-top:0">Выберите ситуацию</div>
+        <div id="types" class="types" role="group" aria-label="Тип обращения"></div>
+
+        <form id="form" autocomplete="off" onsubmit="return false"></form>
+
+        <div class="row-actions">
+          <button type="button" id="example" class="btn">Пример</button>
+          <button type="button" id="clear" class="btn">Очистить</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Шаблон — не юридическая консультация. Проверьте актуальность норм и реквизиты адресата перед отправкой.</p>
+      </section>
+    </div>
+
+    <div class="right-col">
+      <div class="toolbar" aria-label="Действия с документом">
+        <button type="button" id="copy" class="btn primary">Скопировать текст</button>
+        <button type="button" id="download-txt" class="btn">Скачать .txt</button>
+        <button type="button" id="download-doc" class="btn">Скачать .doc</button>
+        <button type="button" id="print" class="btn">Печать / PDF</button>
+        <span class="spacer"></span>
+        <span class="pill" style="background:rgba(0,0,0,.18)"><b id="doc-kind">—</b></span>
+      </div>
+
+      <div id="status" class="status warn" role="status" aria-live="polite"></div>
+      <div id="checks" class="checks"></div>
+
+      <div class="paper-scroll">
+        <article id="doc" class="paper" aria-label="Предпросмотр документа"></article>
+      </div>
+
+      <section id="help" class="help" aria-label="Подсказка по документу"></section>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>ru-validators · Конструктор обращений, версия <span id="version"></span></span>
+    <span>Работает без интернета: сохраните страницу и открывайте двойным щелчком.</span>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script id="core">
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.ObrashcheniyaCore = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '0.1.0';
+
+  function norm(value) {
+    return value === null || value === undefined ? '' : String(value).trim();
+  }
+
+  function digitsOnly(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/[\s\u00A0\u2010-\u2015\-]/g, '');
+  }
+
+  function isDigits(s) {
+    return /^\d+$/.test(s);
+  }
+
+  function checksumMod11(digits, weights) {
+    var sum = 0;
+    for (var i = 0; i < weights.length; i++) sum += digits[i] * weights[i];
+    return (sum % 11) % 10;
+  }
+
+  // Те же правила, что и в ru-validators: проверяется только длина и контрольная сумма.
+  function validateInn(value) {
+    var raw = digitsOnly(value);
+    if (raw === '') return { ok: false, code: 'empty', reason: 'Пустое значение' };
+    if (!isDigits(raw)) return { ok: false, code: 'bad_chars', reason: 'Допускаются только цифры; пробелы и дефисы можно использовать как разделители' };
+    if (raw.length !== 10 && raw.length !== 12) return { ok: false, code: 'bad_length', reason: 'ИНН должен содержать 10 или 12 цифр, а введено ' + raw.length };
+    if (/^0+$/.test(raw)) return { ok: false, code: 'zeros', reason: 'ИНН не может состоять из одних нулей' };
+    var d = raw.split('').map(Number);
+    if (raw.length === 10) {
+      var expected10 = checksumMod11(d, [2, 4, 10, 3, 5, 9, 4, 6, 8]);
+      if (d[9] !== expected10) {
+        return { ok: false, code: 'checksum', reason: 'Контрольная сумма не сошлась: последняя цифра должна быть ' + expected10 + ', а указана ' + d[9] };
+      }
+      return { ok: true, code: null, reason: null, normalized: raw };
+    }
+    var expected11 = checksumMod11(d, [7, 2, 4, 10, 3, 5, 9, 4, 6, 8]);
+    var expected12 = checksumMod11(d, [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8]);
+    if (d[10] !== expected11 || d[11] !== expected12) {
+      var parts = [];
+      if (d[10] !== expected11) parts.push('11-я цифра должна быть ' + expected11 + ', а указана ' + d[10]);
+      if (d[11] !== expected12) parts.push('12-я цифра должна быть ' + expected12 + ', а указана ' + d[11]);
+      return { ok: false, code: 'checksum', reason: 'Контрольная сумма не сошлась: ' + parts.join('; ') };
+    }
+    return { ok: true, code: null, reason: null, normalized: raw };
+  }
+
+  function validateOgrn(value) {
+    var raw = digitsOnly(value);
+    if (raw === '') return { ok: false, code: 'empty', reason: 'Пустое значение' };
+    if (!isDigits(raw)) return { ok: false, code: 'bad_chars', reason: 'Допускаются только цифры' };
+    if (raw.length !== 13 && raw.length !== 15) return { ok: false, code: 'bad_length', reason: 'ОГРН содержит 13 цифр, ОГРНИП — 15; введено ' + raw.length };
+    if (/^0+$/.test(raw)) return { ok: false, code: 'zeros', reason: 'ОГРН не может состоять из одних нулей' };
+    var d = raw.split('').map(Number);
+    if (raw.length === 13) {
+      var expected13 = (Number(raw.slice(0, 12)) % 11) % 10;
+      if (d[12] !== expected13) {
+        return { ok: false, code: 'checksum', reason: 'Контрольная сумма не сошлась: 13-я цифра должна быть ' + expected13 + ', а указана ' + d[12] };
+      }
+      return { ok: true, code: null, reason: null, normalized: raw, subtype: 'ogrn' };
+    }
+    var expected15 = (Number(raw.slice(0, 14)) % 13) % 10;
+    if (d[14] !== expected15) {
+      return { ok: false, code: 'checksum', reason: 'Контрольная сумма не сошлась: 15-я цифра должна быть ' + expected15 + ', а указана ' + d[14] };
+    }
+    return { ok: true, code: null, reason: null, normalized: raw, subtype: 'ogrnip' };
+  }
+
+  function formatDate(value) {
+    var s = norm(value);
+    if (!s) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (m) return m[3] + '.' + m[2] + '.' + m[1];
+    return s;
+  }
+
+  function templateText(str) {
+    // Схлопываем отступы, оставленные в исходнике, но сохраняем пустые строки между абзацами.
+    return str
+      .split(/\n{2,}/)
+      .map(function (p) { return p.split('\n').map(function (l) { return l.trim(); }).join('\n').trim(); })
+      .filter(Boolean)
+      .join('\n\n');
+  }
+
+  var TYPES = [
+    {
+      id: 'tovar-brak',
+      name: 'Товар с недостатком',
+      tagline: 'Возврат, замена, ремонт',
+      docTitle: 'ПРЕТЕНЗИЯ',
+      toOrgLabel: 'Продавец (магазин, организация, ИП)',
+      toOrgPlaceholder: 'Например: ООО «Ромашка»',
+      fields: [
+        { id: 'product', label: 'Наименование товара', required: true, placeholder: 'Например: стиральная машина Bosch WAN2406XME' },
+        { id: 'buy_date', label: 'Дата покупки', required: true, placeholder: 'Например: 01.12.2026' },
+        { id: 'price', label: 'Стоимость товара, руб.', required: true, placeholder: 'Например: 45 990' },
+        { id: 'order_num', label: 'Чек или номер заказа (если есть)', required: false, placeholder: 'Например: чек № 000123 от 01.12.2026' },
+        { id: 'defect', label: 'Что не так с товаром', required: true, type: 'textarea', placeholder: 'Опишите недостаток: что произошло и когда проявился' },
+        { id: 'demand', label: 'Ваше требование', required: true, type: 'select', options: [
+          'возвратить уплаченную за товар денежную сумму',
+          'заменить товар на товар этой же марки (модели)',
+          'заменить товар на аналогичный товар другой марки с перерасчётом цены',
+          'безвозмездно устранить недостатки товара',
+          'соразмерно уменьшить покупную цену товара'
+        ] }
+      ],
+      docs: [
+        'Копия чека или иного документа, подтверждающего покупку',
+        'Копия гарантийного талона (при наличии)',
+        'Фотографии недостатка (при наличии)'
+      ],
+      body: '{{doc_date}} я приобрёл(а) у Вас товар: {{product}}, стоимостью {{price}} руб. (документ о покупке: {{order_num|чек или иной документ, подтверждающий покупку}}).\n\nВ процессе эксплуатации (использования) товара выявлен следующий недостаток: {{defect}}.\n\nВ соответствии со статьёй 18 Закона Российской Федерации от 07.02.1992 № 2300-1 «О защите прав потребителей» требую {{demand}}.\n\nВ соответствии со статьёй 22 Закона Российской Федерации «О защите прав потребителей» требую удовлетворить моё требование в течение 10 дней с даты предъявления настоящей претензии. Если требование не будет удовлетворено добровольно, я обращусь в суд с требованием о взыскании уплаченной суммы, неустойки, компенсации морального вреда и штрафа, предусмотренных Законом «О защите прав потребителей».',
+      help: '<b>Куда подать:</b> продавцу — лично под отметку на копии, заказным письмом с уведомлением либо через форму претензии на сайте. Сохраните подтверждение отправки.\n<b>Сроки:</b> возврат денег — 10 дней с даты предъявления требования (ст. 22); замена — 7 дней, при проверке качества — до 20 дней (ст. 21); неустойка — 1 % цены товара за каждый день просрочки (ст. 23).\n<b>Что приложить:</b> копию чека или иного документа о покупке, гарантийный талон, фото недостатка.',
+      sample: {
+        to_org: 'ООО «Ромашка»', to_position: 'Генеральному директору', to_name: 'Иванову И. И.',
+        from_name: 'Иванов Иван Иванович', from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2',
+        from_phone: '+7 (900) 000-00-00', from_email: 'ivanov@example.ru', city: 'г. Москва',
+        product: 'стиральная машина Bosch WAN2406XME', buy_date: '01.12.2026', price: '45 990',
+        order_num: 'чек № 000123 от 01.12.2026',
+        defect: 'после первого включения машина не сливает воду и выводит код ошибки E18',
+        demand: 'возвратить уплаченную за товар денежную сумму'
+      }
+    },
+    {
+      id: 'tovar-nadlezhaschee',
+      name: 'Товар надлежащего качества',
+      tagline: 'Не подошёл — обмен или возврат',
+      docTitle: 'ЗАЯВЛЕНИЕ',
+      toOrgLabel: 'Продавец (магазин, организация, ИП)',
+      toOrgPlaceholder: 'Например: ООО «Ромашка»',
+      fields: [
+        { id: 'product', label: 'Наименование товара', required: true, placeholder: 'Например: куртка зимняя, размер 50' },
+        { id: 'buy_date', label: 'Дата покупки', required: true, placeholder: 'Например: 01.12.2026' },
+        { id: 'price', label: 'Стоимость товара, руб.', required: true, placeholder: 'Например: 12 500' },
+        { id: 'receipt', label: 'Документ о покупке (если есть)', required: false, placeholder: 'Например: чек № 000123 от 01.12.2026' },
+        { id: 'reason', label: 'Причина обращения', required: true, type: 'textarea', placeholder: 'Например: не подошёл по размеру' },
+        { id: 'demand', label: 'Ваше требование', required: true, type: 'select', options: [
+          'обменять товар на аналогичный товар',
+          'возвратить уплаченную денежную сумму'
+        ] }
+      ],
+      docs: [
+        'Документ, подтверждающий покупку (чек, квитанция, скриншот заказа)',
+        'Упаковка и комплектующие товара'
+      ],
+      body: '{{doc_date}} я приобрёл(а) у Вас товар: {{product}}, стоимостью {{price}} руб. (документ о покупке: {{receipt|чек или иной документ}}).\n\nТовар не был в употреблении, сохранены его товарный вид, потребительские свойства, пломбы, фабричные ярлыки и документы. Причина обращения: {{reason}}.\n\nВ соответствии со статьёй 25 Закона Российской Федерации от 07.02.1992 № 2300-1 «О защите прав потребителей» прошу {{demand}} в сроки, установленные законом.',
+      help: '<b>Куда подать:</b> продавцу. Если аналогичного товара нет в продаже — можно требовать возврата денег.\n<b>Сроки:</b> обмен или возврат — в течение 14 дней, не считая дня покупки (ст. 25). Требование о возврате денег подлежит удовлетворению в сроки, установленные законом.\n<b>Важно:</b> товар из перечня невозвратных (лекарства, бельё, бытовая химия и др.) вернуть нельзя; магазин обязан объяснить причину отказа.',
+      sample: {
+        to_org: 'ООО «Ромашка»', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', product: 'куртка зимняя, размер 50', buy_date: '01.12.2026',
+        price: '12 500', receipt: 'чек № 000123 от 01.12.2026',
+        reason: 'не подошла по размеру, товар не использовался, ярлыки сохранены',
+        demand: 'возвратить уплаченную денежную сумму'
+      }
+    },
+    {
+      id: 'usluga',
+      name: 'Услуга или работа',
+      tagline: 'Претензия по качеству и срокам',
+      docTitle: 'ПРЕТЕНЗИЯ',
+      toOrgLabel: 'Исполнитель (компания, ИП)',
+      toOrgPlaceholder: 'Например: ООО «Мастер-Сервис»',
+      fields: [
+        { id: 'service', label: 'Какая услуга или работа', required: true, type: 'textarea', placeholder: 'Например: ремонт подъезда или натяжные потолки по адресу...' },
+        { id: 'contract', label: 'Договор: номер и дата (если есть)', required: false, placeholder: 'Например: № 15-У от 01.12.2026' },
+        { id: 'price', label: 'Стоимость услуг, руб.', required: true, placeholder: 'Например: 38 000' },
+        { id: 'defect', label: 'Недостатки или нарушение сроков', required: true, type: 'textarea', placeholder: 'Что сделано не так, какие сроки нарушены' },
+        { id: 'demand', label: 'Ваше требование', required: true, type: 'select', options: [
+          'безвозмездно устранить выявленные недостатки',
+          'соразмерно уменьшить цену услуги (работы)',
+          'возместить расходы на устранение недостатков',
+          'возвратить уплаченную сумму и отказаться от исполнения договора'
+        ] }
+      ],
+      docs: [
+        'Копия договора (заказа, акта)',
+        'Копия чека или квитанции об оплате',
+        'Документы, подтверждающие расходы (при наличии)'
+      ],
+      body: '{{doc_date}} между мной и Вами заключён договор на оказание услуг (выполнение работ): {{service}} (договор: {{contract|не указан}}; стоимость услуг составила {{price}} руб.).\n\nПри оказании услуг (выполнении работ) выявлены следующие недостатки (нарушения): {{defect}}.\n\nВ соответствии со статьями 28–31 Закона Российской Федерации от 07.02.1992 № 2300-1 «О защите прав потребителей» требую {{demand}}. Прошу удовлетворить требование в течение 10 дней с момента получения настоящей претензии.',
+      help: '<b>Куда подать:</b> исполнителю. Если требование не исполнено — жалоба в Роспотребнадзор или иск в суд.\n<b>Сроки:</b> уменьшение цены и возмещение расходов — 10 дней (ст. 31); при нарушении срока выполнения работ можно требовать неустойку 3 % за каждый день (ст. 28).\n<b>Что приложить:</b> копию договора, чека, акта, переписку.',
+      sample: {
+        to_org: 'ООО «Мастер-Сервис»', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', service: 'ремонт ванной комнаты в квартире по адресу: г. Москва, ул. Примерная, д. 1, кв. 2',
+        contract: '№ 15-У от 01.12.2026', price: '38 000',
+        defect: 'плитка уложена с перекосом, швы не заполнены, работы завершены на 10 дней позже срока, установленного договором',
+        demand: 'безвозмездно устранить выявленные недостатки'
+      }
+    },
+    {
+      id: 'uk',
+      name: 'УК или ТСЖ',
+      tagline: 'Жалоба на управляющую компанию',
+      docTitle: 'ЗАЯВЛЕНИЕ',
+      toOrgLabel: 'Управляющая организация или ТСЖ',
+      toOrgPlaceholder: 'Например: ООО «УК Комфорт»',
+      fields: [
+        { id: 'house_addr', label: 'Адрес дома и квартиры', required: true, placeholder: 'Например: г. Москва, ул. Примерная, д. 1, кв. 2' },
+        { id: 'problem', label: 'Что произошло и чего не делает УК', required: true, type: 'textarea', placeholder: 'Опишите проблему и с какой даты она длится' },
+        { id: 'demand', label: 'Ваше требование', required: true, type: 'select', options: [
+          'устранить проблему и произвести перерасчёт',
+          'устранить проблему',
+          'произвести перерасчёт'
+        ] }
+      ],
+      docs: [
+        'Фото- и видеофиксация недостатков',
+        'Копия квитанции за коммунальные услуги',
+        'Копия документа о праве собственности (при наличии)'
+      ],
+      body: 'Я проживаю (являюсь собственником, нанимателем жилого помещения) по адресу: {{house_addr}}.\n\nПроблема, с которой я столкнулся(лась): {{problem}}.\n\nПрошу {{demand}} в сроки, предусмотренные жилищным законодательством Российской Федерации. Оставляю за собой право обратиться в Государственную жилищную инспекцию, Роспотребнадзор и суд.',
+      help: '<b>Куда подать:</b> в управляющую компанию или ТСЖ — лично под подпись на копии либо заказным письмом с уведомлением.\n<b>Если бездействуют:</b> жалоба в Государственную жилищную инспекцию, Роспотребнадзор или прокуратуру.\n<b>Перерасчёт:</b> правила перерасчёта за некачественные коммунальные услуги установлены Постановлением Правительства РФ от 06.05.2011 № 354.',
+      sample: {
+        to_org: 'ООО «УК Комфорт»', to_position: 'Директору', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', house_addr: 'г. Москва, ул. Примерная, д. 1, кв. 2',
+        problem: 'с 10.12.2026 отсутствует горячая вода, заявки в диспетчерскую от 10.12.2026 и 15.12.2026 остались без ответа',
+        demand: 'устранить проблему и произвести перерасчёт'
+      }
+    },
+    {
+      id: 'gos',
+      name: 'Госорган',
+      tagline: 'Обращение и заявление',
+      docTitle: 'ОБРАЩЕНИЕ',
+      toOrgLabel: 'Государственный орган (Роспотребнадзор, администрация, ГЖИ и др.)',
+      toOrgPlaceholder: 'Например: Управление Роспотребнадзора по г. Москве',
+      fields: [
+        { id: 'subject', label: 'Что произошло и что нарушено', required: true, type: 'textarea', placeholder: 'Опишите обстоятельства' },
+        { id: 'request', label: 'Что вы просите', required: true, type: 'textarea', placeholder: 'Например: провести проверку и принять меры' },
+        { id: 'prior', label: 'Куда уже обращались и что ответили (если было)', required: false, type: 'textarea', placeholder: 'Например: обращался в УК 01.12.2026, ответа не получил' }
+      ],
+      docs: [
+        'Копии документов, подтверждающих обстоятельства (при наличии)'
+      ],
+      body: 'Я обращаюсь к Вам по следующему вопросу: {{subject}}.\n\nВ связи с изложенным прошу: {{request}}.\n\nСведения о предыдущих обращениях: {{prior|ранее не обращался(лась)}}.\n\nВ соответствии с Федеральным законом от 02.05.2006 № 59-ФЗ «О порядке рассмотрения обращений граждан Российской Федерации» прошу рассмотреть настоящее обращение в течение 30 дней со дня его регистрации и направить мотивированный ответ по адресу, указанному выше.',
+      help: '<b>Сроки:</b> обращение рассматривается в течение 30 дней со дня регистрации; срок может быть продлён не более чем на 30 дней с уведомлением заявителя (ст. 12 Закона № 59-ФЗ).\n<b>Как подать:</b> лично, почтой или через официальный сайт органа. Обязательно сохраните подтверждение отправки.\n<b>Совет:</b> чем конкретнее требования и приложенные документы, тем выше шанс на результат.',
+      sample: {
+        to_org: 'Управление Роспотребнадзора по г. Москве', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', subject: 'в магазине ООО «Ромашка» отказались вернуть деньги за товар с недостатком, хотя требование было предъявлено 01.12.2026',
+        request: 'провести проверку соблюдения законодательства о защите прав потребителей и принять меры в пределах компетенции',
+        prior: 'обращался к продавцу 01.12.2026, претензия оставлена без ответа'
+      }
+    },
+    {
+      id: 'personal-data',
+      name: 'Персональные данные',
+      tagline: 'Отзыв согласия на обработку',
+      docTitle: 'ЗАЯВЛЕНИЕ',
+      toOrgLabel: 'Оператор персональных данных (организация)',
+      toOrgPlaceholder: 'Например: ООО «Ромашка»',
+      fields: [
+        { id: 'agree_date', label: 'Когда давалось согласие (если помните)', required: false, placeholder: 'Например: 01.03.2026' },
+        { id: 'purpose', label: 'Для какой цели давалось согласие', required: false, placeholder: 'Например: оформление карты покупателя' },
+        { id: 'demand', label: 'Ваше требование', required: true, type: 'select', options: [
+          'отозвать согласие, прекратить обработку и уничтожить мои персональные данные',
+          'отозвать согласие и прекратить обработку моих персональных данных'
+        ] }
+      ],
+      docs: [
+        'Копия документа, удостоверяющего личность (по запросу оператора)'
+      ],
+      body: 'В соответствии с частью 2 статьи 9 Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных» я отзываю своё согласие на обработку моих персональных данных, которое было дано мной {{agree_date|ранее}}. Цель обработки: {{purpose|не указана}}.\n\nВ связи с отзывом согласия прошу {{demand}} в сроки, установленные статьёй 21 Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных».',
+      help: '<b>Важно:</b> оператор вправе продолжить обработку без согласия, если есть иные основания, предусмотренные законом (например, исполнение договора или обязанность по закону), — п. 2–11 ч. 1 ст. 6 Закона № 152-ФЗ.\n<b>Сроки:</b> статья 21 Закона № 152-ФЗ — при отзыве согласия данные уничтожаются в срок до 30 календарных дней; при отдельном требовании о прекращении обработки — 10 рабочих дней (срок может быть продлён).\n<b>Куда подать:</b> оператору — по адресу, указанному на сайте или в договоре. Если оператор не отвечает — жалоба в Роскомнадзор.',
+      sample: {
+        to_org: 'ООО «Ромашка»', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', agree_date: '01.03.2026', purpose: 'оформление карты покупателя и получение рекламных рассылок',
+        demand: 'отозвать согласие, прекратить обработку и уничтожить мои персональные данные'
+      }
+    },
+    {
+      id: 'police',
+      name: 'Полиция',
+      tagline: 'Заявление о происшествии',
+      docTitle: 'ЗАЯВЛЕНИЕ',
+      toOrgLabel: 'Территориальный орган МВД (отдел полиции)',
+      toOrgPlaceholder: 'Например: ОМВД России по району Хамовники г. Москвы',
+      fields: [
+        { id: 'event', label: 'Когда, где и что произошло', required: true, type: 'textarea', placeholder: 'Обстоятельства: дата, время, место, что произошло' },
+        { id: 'damage', label: 'Причинённый ущерб, руб. (если есть)', required: false, placeholder: 'Например: 15 000' },
+        { id: 'evidence', label: 'Свидетели, записи, документы (если есть)', required: false, type: 'textarea', placeholder: 'Например: запись с камеры, свидетель Иванов И.И., телефон +7...' }
+      ],
+      docs: [
+        'Копии документов, подтверждающих обстоятельства (при наличии)'
+      ],
+      body: 'Прошу принять настоящее заявление о происшествии и провести проверку в порядке, предусмотренном статьями 140–144 Уголовно-процессуального кодекса Российской Федерации.\n\nОбстоятельства: {{event}}.\n\nПричинённый ущерб: {{damage|не указан}}. Имеющиеся сведения и доказательства: {{evidence|не указаны}}.\n\nПрошу принять процессуальное решение в установленный законом срок и направить мне уведомление о принятом решении по адресу, указанному выше. Об уголовной ответственности за заведомо ложный донос по статье 306 Уголовного кодекса Российской Федерации предупреждён(а).',
+      help: '<b>Как подать:</b> заявление (сообщение о преступлении) обязаны принять в любом отделе полиции, независимо от места происшествия.\n<b>Сроки:</b> проверка по статье 144 УПК РФ — 3 суток, может быть продлена до 10 суток, а при необходимости — до 30 суток.\n<b>Важно:</b> получите талон-уведомление с номером КУСП; если отказываются принимать — обратитесь в прокуратуру.',
+      sample: {
+        to_org: 'ОМВД России по району Хамовники г. Москвы', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', event: '01.12.2026 около 22:00 по адресу: г. Москва, ул. Примерная, д. 1, из подъезда была похищена велосипедная рама, оставленная без замка',
+        damage: '15 000', evidence: 'запись камеры видеонаблюдения у подъезда, свидетель — сосед Петров П. П., телефон +7 (900) 000-00-01'
+      }
+    },
+    {
+      id: 'dogovor',
+      name: 'Расторжение договора',
+      tagline: 'Возврат денег по договору',
+      docTitle: 'ЗАЯВЛЕНИЕ',
+      toOrgLabel: 'Контрагент (компания, ИП)',
+      toOrgPlaceholder: 'Например: ООО «Ромашка»',
+      fields: [
+        { id: 'contract', label: 'Договор: номер и дата (если есть)', required: false, placeholder: 'Например: № 15-У от 01.12.2026' },
+        { id: 'subject', label: 'Предмет договора', required: true, placeholder: 'Например: оказание услуг по ремонту квартиры' },
+        { id: 'sum', label: 'Уплаченная сумма, руб.', required: true, placeholder: 'Например: 50 000' },
+        { id: 'reason', label: 'Причина расторжения', required: true, type: 'textarea', placeholder: 'Например: услуга не оказана в срок, изменились обстоятельства' }
+      ],
+      docs: [
+        'Копия договора',
+        'Копия чека или платёжного поручения'
+      ],
+      body: '{{doc_date}} между мной и Вами заключён договор {{contract|без номера}} (предмет договора: {{subject}}). Мною уплачена денежная сумма в размере {{sum}} руб. Причина обращения: {{reason}}.\n\nВ соответствии со статьями 450, 453 Гражданского кодекса Российской Федерации (а если договор заключён для личных, семейных, домашних нужд — также со статьёй 32 Закона Российской Федерации от 07.02.1992 № 2300-1 «О защите прав потребителей») прошу расторгнуть договор и возвратить уплаченные денежные средства в течение 10 дней с момента получения настоящего заявления.',
+      help: '<b>Важно:</b> при отказе от договора по статье 32 Закона о защите прав потребителей исполнитель вправе удержать фактически понесённые расходы.\n<b>Если деньги не вернули:</b> для потребителей — неустойка, для остальных — проценты по статье 395 ГК РФ.\n<b>Куда подать:</b> контрагенту; при отказе — иск в суд.',
+      sample: {
+        to_org: 'ООО «Ромашка»', to_position: 'Генеральному директору', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', contract: '№ 15-У от 01.12.2026', subject: 'оказание услуг по ремонту квартиры',
+        sum: '50 000', reason: 'услуги не оказаны в установленный договором срок, необходимость в них отпала'
+      }
+    },
+    {
+      id: 'prokuratura',
+      name: 'Прокуратура',
+      tagline: 'Жалоба на бездействие или решение',
+      docTitle: 'ЖАЛОБА',
+      toOrgLabel: 'Прокуратура',
+      toOrgPlaceholder: 'Например: Прокуратура г. Москвы',
+      fields: [
+        { id: 'against', label: 'На кого или на что жалуемся', required: true, placeholder: 'Например: на бездействие ООО «УК Комфорт»' },
+        { id: 'situation', label: 'Что произошло, куда обращались, что ответили', required: true, type: 'textarea', placeholder: 'Опишите хронологию и приложите ответы, если были' }
+      ],
+      docs: [
+        'Копии обращений и ответов органов (при наличии)'
+      ],
+      body: 'Я обращаюсь с жалобой: {{against}}. Обстоятельства: {{situation}}.\n\nПрошу провести проверку соблюдения законодательства по изложенным обстоятельствам и принять меры прокурорского реагирования.\n\nВ соответствии со статьёй 10 Федерального закона от 17.01.1992 № 2202-1 «О прокуратуре Российской Федерации» прошу рассмотреть настоящую жалобу в установленный законом срок и направить мотивированный ответ по адресу, указанному выше.',
+      help: '<b>Куда подать:</b> в прокуратуру района (города), на территории которого находится проверяемый орган или организация.\n<b>Сроки:</b> жалоба рассматривается в течение 30 дней; срок может быть продлён.\n<b>Что приложить:</b> копии обращений в органы и полученных ответов.',
+      sample: {
+        to_org: 'Прокуратура г. Москвы', from_name: 'Иванов Иван Иванович',
+        from_addr: '123456, г. Москва, ул. Примерная, д. 1, кв. 2', from_phone: '+7 (900) 000-00-00',
+        city: 'г. Москва', against: 'на бездействие ООО «УК Комфорт» по обращению от 10.12.2026 об отсутствии горячей воды',
+        situation: '10.12.2026 в доме по адресу: г. Москва, ул. Примерная, д. 1, отключили горячую воду. Заявки в УК от 10.12.2026 и 15.12.2026 остались без ответа, обращение в ГЖИ результата не дало.'
+      }
+    }
+  ];
+
+  var APPLICANT_FIELDS = [
+    { id: 'from_name', label: 'Ваши фамилия, имя, отчество', required: true, placeholder: 'Например: Иванов Иван Иванович' },
+    { id: 'from_addr', label: 'Ваш адрес (с индексом)', required: true, placeholder: 'Например: 123456, г. Москва, ул. Примерная, д. 1, кв. 2' },
+    { id: 'from_phone', label: 'Телефон', required: false, placeholder: 'Например: +7 (900) 000-00-00' },
+    { id: 'from_email', label: 'Электронная почта', required: false, placeholder: 'Например: ivanov@example.ru' }
+  ];
+
+  var FOOTER_FIELDS = [
+    { id: 'city', label: 'Город', required: false, placeholder: 'Например: г. Москва' },
+    { id: 'doc_date', label: 'Дата документа', required: true, type: 'date' },
+    { id: 'extra_docs', label: 'Другие приложения (по одному в строке)', required: false, type: 'textarea', placeholder: 'Например: копия ответа от 10.12.2026' }
+  ];
+
+  function resolveType(typeId) {
+    for (var i = 0; i < TYPES.length; i++) {
+      if (TYPES[i].id === typeId) return TYPES[i];
+    }
+    return null;
+  }
+
+  function addresseeFields(type) {
+    return [
+      { id: 'to_org', label: type.toOrgLabel, required: true, placeholder: type.toOrgPlaceholder },
+      { id: 'to_position', label: 'Должность руководителя (если известна)', required: false, placeholder: 'Например: Генеральному директору' },
+      { id: 'to_name', label: 'Фамилия и инициалы руководителя (если известны)', required: false, placeholder: 'Например: Иванову И. И.' },
+      { id: 'to_addr', label: 'Адрес адресата (если известен)', required: false, placeholder: 'Например: 125009, г. Москва, ул. Правды, д. 1' },
+      { id: 'to_inn', label: 'ИНН организации (необязательно)', required: false, placeholder: '10 или 12 цифр — проверим контрольную сумму', validate: 'inn' },
+      { id: 'to_ogrn', label: 'ОГРН или ОГРНИП (необязательно)', required: false, placeholder: '13 или 15 цифр — проверим контрольную сумму', validate: 'ogrn' }
+    ];
+  }
+
+  function fieldGroups(typeId) {
+    var type = resolveType(typeId);
+    if (!type) throw new Error('Неизвестный тип обращения: ' + typeId);
+    return [
+      { title: 'Куда обращаемся', fields: addresseeFields(type) },
+      { title: 'Суть обращения', fields: type.fields },
+      { title: 'Заявитель', fields: APPLICANT_FIELDS },
+      { title: 'Дата и приложения', fields: FOOTER_FIELDS }
+    ];
+  }
+
+  function fieldMap(type) {
+    var map = {};
+    var groups = fieldGroups(type.id);
+    for (var i = 0; i < groups.length; i++) {
+      for (var j = 0; j < groups[i].fields.length; j++) {
+        map[groups[i].fields[j].id] = groups[i].fields[j];
+      }
+    }
+    return map;
+  }
+
+  function buildDocument(typeId, values) {
+    var type = resolveType(typeId);
+    if (!type) throw new Error('Неизвестный тип обращения: ' + typeId);
+    var v = values || {};
+    var map = fieldMap(type);
+    var missing = [];
+    var checks = [];
+
+    function raw(id) {
+      var x = v[id];
+      return x === null || x === undefined ? '' : String(x).trim();
+    }
+    function val(id) {
+      var x = raw(id);
+      if (id === 'doc_date') return formatDate(x);
+      return x;
+    }
+    function def(id) { return map[id] || null; }
+    function addMissing(label) {
+      if (missing.indexOf(label) === -1) missing.push(label);
+    }
+
+    Object.keys(map).forEach(function (id) {
+      if (map[id].required && !val(id)) addMissing(map[id].label);
+    });
+
+    ['to_inn', 'to_ogrn'].forEach(function (id) {
+      var x = raw(id);
+      if (!x) return;
+      var r = id === 'to_inn' ? validateInn(x) : validateOgrn(x);
+      checks.push({
+        id: id,
+        label: id === 'to_inn' ? 'ИНН' : 'ОГРН',
+        ok: r.ok,
+        reason: r.ok ? null : r.reason,
+        normalized: r.ok ? r.normalized : null
+      });
+    });
+
+    function sub(text) {
+      return text.replace(/\{\{([a-z0-9_]+)(?:\|([^}]*))?\}\}/g, function (m, id, fb) {
+        var x = val(id);
+        if (x) return x;
+        var d = def(id);
+        if (d && d.required) {
+          addMissing(d.label);
+          return '________';
+        }
+        return fb !== undefined ? fb : '';
+      });
+    }
+
+    var lines = [];
+    lines.push('В ' + (val('to_org') || '________'));
+    var pos = val('to_position');
+    var boss = val('to_name');
+    if (pos || boss) lines.push([pos, boss].filter(Boolean).join(' '));
+    if (val('to_addr')) lines.push('Адрес: ' + val('to_addr'));
+    if (val('to_inn')) lines.push('ИНН: ' + val('to_inn'));
+    if (val('to_ogrn')) lines.push('ОГРН: ' + val('to_ogrn'));
+    lines.push('');
+    lines.push('От: ' + (val('from_name') || '________'));
+    lines.push('Адрес: ' + (val('from_addr') || '________'));
+    if (val('from_phone')) lines.push('Телефон: ' + val('from_phone'));
+    if (val('from_email')) lines.push('Эл. почта: ' + val('from_email'));
+    var header = lines.join('\n');
+
+    var body = sub(templateText(type.body));
+
+    var docsList = type.docs.slice();
+    var extra = raw('extra_docs');
+    if (extra) {
+      extra.split(/\r?\n/).forEach(function (line) {
+        var s = line.trim();
+        if (s) docsList.push(s);
+      });
+    }
+    var docsBlock = '';
+    if (docsList.length) {
+      docsBlock = 'Приложения:\n' + docsList.map(function (d, i) { return (i + 1) + '. ' + d; }).join('\n');
+    }
+
+    var dateStr = formatDate(raw('doc_date')) || '________';
+    var city = raw('city');
+    var left = city ? city + ', ' + dateStr : dateStr;
+    var gap = Math.max(4, 56 - left.length);
+    var sign = left + ' '.repeat(gap) + 'Подпись: ______________';
+
+    var parts = [header, type.docTitle, body, docsBlock, sign].filter(Boolean);
+    var text = parts.join('\n\n') + '\n';
+
+    return {
+      ok: missing.length === 0,
+      type: type.id,
+      name: type.name,
+      title: type.docTitle,
+      missing: missing,
+      checks: checks,
+      text: text
+    };
+  }
+
+  function fileName(typeId, values) {
+    var type = resolveType(typeId);
+    var base = type ? type.id : 'dokument';
+    var d = formatDate((values && values.doc_date) || '');
+    var stamp = d ? d.replace(/\./g, '-') : 'data';
+    return base + '-' + stamp;
+  }
+
+  return {
+    VERSION: VERSION,
+    TYPES: TYPES,
+    fieldGroups: fieldGroups,
+    resolveType: resolveType,
+    buildDocument: buildDocument,
+    fileName: fileName,
+    formatDate: formatDate,
+    validateInn: validateInn,
+    validateOgrn: validateOgrn
+  };
+});
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var core = window.ObrashcheniyaCore;
+  if (!core) return;
+
+  var STATE = { typeId: core.TYPES[0].id, values: {} };
+  var typesEl = document.getElementById('types');
+  var formEl = document.getElementById('form');
+  var docEl = document.getElementById('doc');
+  var statusEl = document.getElementById('status');
+  var checksEl = document.getElementById('checks');
+  var helpEl = document.getElementById('help');
+  var kindEl = document.getElementById('doc-kind');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  document.getElementById('version').textContent = core.VERSION;
+
+  function todayISO() {
+    var d = new Date();
+    function p(n) { return n < 10 ? '0' + n : String(n); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+
+  function buildTiles() {
+    typesEl.textContent = '';
+    core.TYPES.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'type';
+      b.setAttribute('data-id', t.id);
+      b.setAttribute('aria-pressed', 'false');
+      var strong = document.createElement('strong');
+      strong.textContent = t.name;
+      var span = document.createElement('span');
+      span.textContent = t.tagline;
+      b.appendChild(strong);
+      b.appendChild(span);
+      b.addEventListener('click', function () { selectType(t.id); });
+      typesEl.appendChild(b);
+    });
+  }
+
+  function renderField(f) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field';
+    var id = 'f_' + f.id;
+    var label = document.createElement('label');
+    label.setAttribute('for', id);
+    label.textContent = f.label;
+    if (f.required) {
+      var req = document.createElement('span');
+      req.className = 'req';
+      req.textContent = ' *';
+      label.appendChild(req);
+    }
+    wrap.appendChild(label);
+
+    var value = STATE.values[f.id];
+    if (value === undefined || value === null) value = '';
+    var input;
+    if (f.type === 'select') {
+      input = document.createElement('select');
+      f.options.forEach(function (opt) {
+        var o = document.createElement('option');
+        o.value = opt;
+        o.textContent = opt;
+        input.appendChild(o);
+      });
+      if (!value) { value = f.options[0]; STATE.values[f.id] = value; }
+      input.value = value;
+    } else if (f.type === 'textarea') {
+      input = document.createElement('textarea');
+      input.rows = 3;
+      input.value = value;
+    } else {
+      input = document.createElement('input');
+      input.type = f.type === 'date' ? 'date' : 'text';
+      if (f.type !== 'date') input.setAttribute('inputmode', 'text');
+      input.value = value;
+    }
+    input.id = id;
+    input.name = f.id;
+    input.setAttribute('data-field', f.id);
+    if (f.placeholder) input.placeholder = f.placeholder;
+    if (f.required) input.required = true;
+    input.addEventListener('input', function () {
+      STATE.values[f.id] = input.value;
+      updatePreview();
+    });
+    input.addEventListener('change', function () {
+      STATE.values[f.id] = input.value;
+      updatePreview();
+    });
+    wrap.appendChild(input);
+
+    if (f.validate) {
+      var hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.setAttribute('data-hint', f.id);
+      wrap.appendChild(hint);
+    }
+    return wrap;
+  }
+
+  function renderForm() {
+    formEl.textContent = '';
+    var groups = core.fieldGroups(STATE.typeId);
+    groups.forEach(function (g) {
+      var fs = document.createElement('fieldset');
+      var legend = document.createElement('legend');
+      legend.textContent = g.title;
+      fs.appendChild(legend);
+      g.fields.forEach(function (f) { fs.appendChild(renderField(f)); });
+      formEl.appendChild(fs);
+    });
+    var t = core.resolveType(STATE.typeId);
+    helpEl.innerHTML = '<h2>Подсказка: ' + t.name + '</h2>' + t.help.split('\n').map(function (p) {
+      return '<p>' + p.replace(/^<b>/, '<b>') + '</p>';
+    }).join('');
+    updatePreview();
+  }
+
+  function updatePreview() {
+    var res = core.buildDocument(STATE.typeId, STATE.values);
+    docEl.textContent = res.text;
+    kindEl.textContent = res.title;
+
+    if (res.missing.length) {
+      statusEl.className = 'status warn';
+      statusEl.textContent = 'Не заполнено: ' + res.missing.join(', ') + '. Пустые поля отмечены в тексте как «________».';
+    } else {
+      statusEl.className = 'status ok';
+      statusEl.textContent = 'Документ готов: можно скопировать, скачать или распечатать.';
+    }
+
+    var hints = formEl.querySelectorAll('[data-hint]');
+    for (var i = 0; i < hints.length; i++) {
+      hints[i].className = 'hint';
+      hints[i].textContent = '';
+    }
+    res.checks.forEach(function (c) {
+      var h = formEl.querySelector('[data-hint="' + c.id + '"]');
+      if (!h) return;
+      if (c.ok) {
+        h.className = 'hint ok';
+        h.textContent = c.label + ' корректен по контрольной сумме.';
+      } else {
+        h.className = 'hint fail';
+        h.textContent = c.label + ': ' + c.reason;
+      }
+    });
+    return res;
+  }
+
+  function selectType(typeId) {
+    STATE.typeId = typeId;
+    var tiles = typesEl.querySelectorAll('.type');
+    for (var i = 0; i < tiles.length; i++) {
+      tiles[i].setAttribute('aria-pressed', tiles[i].getAttribute('data-id') === typeId ? 'true' : 'false');
+    }
+    renderForm();
+  }
+
+  function fillExample() {
+    var t = core.resolveType(STATE.typeId);
+    var sample = t.sample || {};
+    Object.keys(sample).forEach(function (k) { STATE.values[k] = sample[k]; });
+    if (!STATE.values.doc_date) STATE.values.doc_date = todayISO();
+    renderForm();
+    toast('Пример заполнен');
+  }
+
+  function clearAll() {
+    STATE.values = { doc_date: todayISO() };
+    renderForm();
+    toast('Поля очищены');
+  }
+
+  function currentText() {
+    return core.buildDocument(STATE.typeId, STATE.values).text;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function download(content, mime, name) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Текст скопирован'); }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('Текст скопирован'); }
+      catch (e) { toast('Не удалось скопировать — выделите текст вручную'); }
+      ta.remove();
+    }
+  }
+
+  document.getElementById('copy').addEventListener('click', function () {
+    copyText(currentText());
+  });
+  document.getElementById('download-txt').addEventListener('click', function () {
+    var text = currentText();
+    var base = core.fileName(STATE.typeId, STATE.values);
+    download('\uFEFF' + text, 'text/plain;charset=utf-8', base + '.txt');
+    toast('Файл сохранён');
+  });
+  document.getElementById('download-doc').addEventListener('click', function () {
+    var text = currentText();
+    var base = core.fileName(STATE.typeId, STATE.values);
+    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' +
+      esc(base) + '</title></head><body><div style="font-family:\'Times New Roman\',serif;font-size:14pt;line-height:1.5;white-space:pre-wrap">' +
+      esc(text) + '</div></body></html>';
+    download(html, 'application/msword;charset=utf-8', base + '.doc');
+    toast('Файл Word сохранён');
+  });
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+  document.getElementById('example').addEventListener('click', fillExample);
+  document.getElementById('clear').addEventListener('click', clearAll);
+
+  STATE.values.doc_date = todayISO();
+  buildTiles();
+  selectType(STATE.typeId);
+})();
+</script>
+</body>
+</html>
