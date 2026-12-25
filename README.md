@@ -106,7 +106,7 @@ rv.accountKey('40702810305310000014', '042202894'); // 3 — ожидаемая 
 ## Разработка
 
 ```powershell
-node --test test/           # тесты (или npm test)
+node --test                 # тесты (или npm test)
 node scripts/build-web.js   # пересобрать web/index.html
 node scripts/build-web.js --check
 ```
