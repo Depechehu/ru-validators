@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="scripts/build-web.js — встроенное ядро src/ru-validators.js">
+<title>Валидатор российских реквизитов</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1c1f23;
+    --muted: #5b6470;
+    --line: #d9dde3;
+    --accent: #1a56db;
+    --accent-dark: #1243ad;
+    --ok: #0f7a3d;
+    --ok-bg: #e8f5ec;
+    --fail: #b42318;
+    --fail-bg: #fdecea;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .page { max-width: 780px; margin: 0 auto; padding: 32px 20px 48px; }
+  header h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 8px; }
+  .lead { margin: 0 0 20px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea, input {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 132px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  textarea:focus, input:focus {
+    outline: 3px solid rgba(26, 86, 219, .25);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .row { display: flex; gap: 14px; align-items: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  .field { flex: 1 1 220px; }
+  .field label { font-weight: 500; font-size: .92rem; color: var(--muted); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+  }
+  button:hover { background: #f1f2f5; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { background: var(--accent-dark); }
+  button:focus-visible { outline: 3px solid rgba(26, 86, 219, .35); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
+  .summary { margin: 16px 0 0; padding: 10px 14px; border-radius: 10px; font-weight: 600; }
+  .summary.all-ok { background: var(--ok-bg); color: var(--ok); }
+  .summary.some-fail { background: var(--fail-bg); color: var(--fail); }
+  .results { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .result {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .result.ok { border-left: 4px solid var(--ok); }
+  .result.fail { border-left: 4px solid var(--fail); }
+  .badge {
+    flex: none;
+    font-size: .82rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-top: 1px;
+  }
+  .result.ok .badge { background: var(--ok-bg); color: var(--ok); }
+  .result.fail .badge { background: var(--fail-bg); color: var(--fail); }
+  .result-title {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: .95rem;
+    word-break: break-word;
+  }
+  .result-reason { color: var(--fail); font-size: .92rem; margin-top: 2px; }
+  .result-note { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+  .empty { color: var(--muted); margin: 4px 2px; }
+  .notes {
+    margin-top: 26px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 20px;
+  }
+  .notes h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .notes ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .notes li { margin: 4px 0; }
+  footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
+  @media (max-width: 520px) {
+    .page { padding: 20px 12px 32px; }
+    header h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>Валидатор российских реквизитов</h1>
+    <p class="lead">Формальная проверка ИНН, ОГРН, ОГРНИП, СНИЛС, БИК и расчётного счёта по контрольным суммам. Всё считается в вашем браузере: введённые номера никуда не отправляются.</p>
+  </header>
+
+  <section class="card">
+    <label for="input">Номера для проверки — по одному в строке</label>
+    <textarea id="input" rows="7" spellcheck="false" autocomplete="off" placeholder="Например:&#10;7707083893&#10;112-233-445 95&#10;044525225"></textarea>
+
+    <div class="row">
+      <div class="field">
+        <label for="bik">БИК для проверки расчётного счёта</label>
+        <input id="bik" inputmode="numeric" autocomplete="off" placeholder="9 цифр, необязательно">
+      </div>
+      <div class="actions">
+        <button id="check" type="button" class="primary">Проверить</button>
+        <button id="example" type="button">Пример</button>
+        <button id="clear" type="button">Очистить</button>
+      </div>
+    </div>
+    <p class="hint">Тип номера определяется по количеству цифр. Для 20-значного счёта укажите БИК банка; пробелы и дефисы в номерах допустимы.</p>
+  </section>
+
+  <section id="summary" class="summary" hidden></section>
+  <section id="results" class="results" aria-live="polite"></section>
+
+  <section class="notes">
+    <h2>Что проверяется, а что нет</h2>
+    <ul>
+      <li>Проверяется <strong>формальная корректность</strong>: длина и контрольная сумма (ключ).</li>
+      <li><strong>Не проверяется существование</strong>: корректный ИНН или БИК не означает, что такой номер или банк зарегистрирован.</li>
+      <li>Поддерживаются только российские форматы: ИНН 10 или 12 цифр, ОГРН 13, ОГРНИП 15, СНИЛС 11, БИК 9, счёт 20.</li>
+      <li>Страница не делает сетевых запросов: её можно сохранить и открыть без интернета.</li>
+    </ul>
+  </section>
+
+  <footer>ru-validators, версия <span id="version"></span></footer>
+</main>
+
+<script>
+/*__CORE__*/
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var rv = window.RuValidators;
+  var input = document.getElementById('input');
+  var bikInput = document.getElementById('bik');
+  var resultsEl = document.getElementById('results');
+  var summaryEl = document.getElementById('summary');
+
+  document.getElementById('version').textContent = rv.VERSION;
+
+  function labelOf(res) {
+    if (res.kind === 'ogrn' && res.subtype === 'ogrnip') return 'ОГРНИП';
+    return rv.KIND_LABELS[res.kind] || 'Значение';
+  }
+
+  function renderResult(raw, res) {
+    var item = document.createElement('article');
+    item.className = 'result ' + (res.ok ? 'ok' : 'fail');
+
+    var badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = res.ok ? 'Верно' : 'Ошибка';
+
+    var body = document.createElement('div');
+    body.className = 'result-body';
+
+    var title = document.createElement('div');
+    title.className = 'result-title';
+    title.textContent = labelOf(res) + ' ' + (res.normalized || raw || '(пусто)');
+    body.appendChild(title);
+
+    if (!res.ok) {
+      var why = document.createElement('div');
+      why.className = 'result-reason';
+      why.textContent = res.reason;
+      body.appendChild(why);
+    } else if (res.kind === 'account') {
+      var note = document.createElement('div');
+      note.className = 'result-note';
+      note.textContent = res.scheme === 'rkc'
+        ? 'Контрольный ключ сходится (схема РКЦ).'
+        : 'Контрольный ключ сходится.';
+      body.appendChild(note);
+    }
+
+    item.appendChild(badge);
+    item.appendChild(body);
+    return item;
+  }
+
+  function checkAll() {
+    var lines = input.value
+      .split(/\r?\n/)
+      .map(function (line) { return line.trim(); })
+      .filter(function (line) { return line.length > 0; });
+
+    resultsEl.textContent = '';
+    summaryEl.hidden = true;
+
+    if (lines.length === 0) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'Введите хотя бы один номер.';
+      resultsEl.appendChild(empty);
+      return;
+    }
+
+    var bik = bikInput.value.trim();
+    var okCount = 0;
+
+    lines.forEach(function (line) {
+      var res = rv.validate(line, { bik: bik || undefined, mode: 'auto' });
+      if (res.ok) okCount++;
+      resultsEl.appendChild(renderResult(line, res));
+    });
+
+    summaryEl.hidden = false;
+    summaryEl.className = 'summary ' + (okCount === lines.length ? 'all-ok' : 'some-fail');
+    summaryEl.textContent = 'Проверено: ' + lines.length +
+      ', корректно: ' + okCount +
+      ', с ошибками: ' + (lines.length - okCount);
+  }
+
+  document.getElementById('check').addEventListener('click', checkAll);
+
+  document.getElementById('example').addEventListener('click', function () {
+    input.value = [
+      '7707083893',
+      '500100732259',
+      '1027700132195',
+      '304500116000157',
+      '112-233-445 95',
+      '044525225',
+      '40702810305310000014'
+    ].join('\n');
+    bikInput.value = '042202894';
+    checkAll();
+  });
+
+  document.getElementById('clear').addEventListener('click', function () {
+    input.value = '';
+    bikInput.value = '';
+    resultsEl.textContent = '';
+    summaryEl.hidden = true;
+    input.focus();
+  });
+
+  input.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      checkAll();
+    }
+  });
+})();
+</script>
+</body>
+</html>
