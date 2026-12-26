@@ -1,98 +1,127 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="ru-validators — офлайн-инструменты, которым не нужен сервер">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="ru-validators — проверка российских реквизитов по контрольным суммам и конструктор обращений офлайн">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b1020"/>
-      <stop offset="0.55" stop-color="#121028"/>
-      <stop offset="1" stop-color="#1c1036"/>
+      <stop offset="0" stop-color="#04140f"/>
+      <stop offset="0.55" stop-color="#0a2a20"/>
+      <stop offset="1" stop-color="#123a2a"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="0.12" cy="0.05" r="0.55">
-      <stop offset="0" stop-color="#5b8cff" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#5b8cff" stop-opacity="0"/>
+    <radialGradient id="glow1" cx="0.1" cy="0" r="0.55">
+      <stop offset="0" stop-color="#34d399" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow2" cx="0.9" cy="0.1" r="0.5">
-      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    <radialGradient id="glow2" cx="0.9" cy="0.08" r="0.5">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7aa2ff"/>
-      <stop offset="0.6" stop-color="#c084fc"/>
-      <stop offset="1" stop-color="#34d399"/>
+      <stop offset="0" stop-color="#a7f3d0"/>
+      <stop offset="0.55" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#fbbf24"/>
     </linearGradient>
     <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
       <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.14"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"/>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#34d399" stroke-opacity="0.06"/>
     </pattern>
-    <clipPath id="cardClip"><rect x="748" y="46" width="396" height="188" rx="20"/></clipPath>
     <clipPath id="stripClip"><rect x="56" y="262" width="1088" height="40" rx="12"/></clipPath>
+    <path id="stampArc" d="M1080 196 A32 32 0 0 1 1144 196"/>
     <style>
-      .sweep { animation: sweep 6s linear infinite; }
-      .card { animation: float 5.5s ease-in-out infinite; }
       .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      .sweep { animation: sweep 6s linear infinite; }
       .blink { animation: blink 1.1s steps(1) infinite; }
-      .row1 { animation: row 3.6s ease-in-out infinite; }
-      .row2 { animation: row 3.6s ease-in-out 0.35s infinite; }
-      .row3 { animation: row 3.6s ease-in-out 0.7s infinite; }
-      .scan { animation: scan 3.2s ease-in-out infinite; }
-      @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(1360px); } }
-      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+      .chk1 { animation: chk 4.8s ease-in-out infinite; }
+      .chk2 { animation: chk 4.8s ease-in-out 0.4s infinite; }
+      .chk3 { animation: chk 4.8s ease-in-out 0.8s infinite; }
+      .chk4 { animation: chk 4.8s ease-in-out 1.2s infinite; }
+      .stamp { animation: stampPulse 5.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
       @keyframes pulse { 0%, 100% { opacity: 0.35; r: 4; } 50% { opacity: 1; r: 5.5; } }
+      @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(1360px); } }
       @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-      @keyframes row { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-      @keyframes scan { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
-      @media (prefers-reduced-motion: reduce) { .sweep, .card, .pulse, .blink, .row1, .row2, .row3, .scan { animation: none; } }
+      @keyframes chk { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+      @keyframes stampPulse { 0%, 100% { opacity: 0.92; } 50% { opacity: 0.72; } }
+      @media (prefers-reduced-motion: reduce) { .pulse, .sweep, .blink, .chk1, .chk2, .chk3, .chk4, .stamp { animation: none; } }
     </style>
   </defs>
 
   <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
-  <rect width="1200" height="320" rx="24" fill="url(#dots)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#grid)"/>
   <rect width="1200" height="320" rx="24" fill="url(#glow1)"/>
   <rect width="1200" height="320" rx="24" fill="url(#glow2)"/>
-  <rect x="0.5" y="0.5" width="1199" height="319" rx="23.5" fill="none" stroke="#2a3554" stroke-opacity="0.7"/>
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="23.5" fill="none" stroke="#1d4f3f" stroke-opacity="0.9"/>
 
-  <!-- левая часть: название и суть -->
-  <rect x="56" y="44" width="424" height="30" rx="15" fill="#131c33" stroke="#2e3b60"/>
+  <!-- левая часть: плашка, название, суть -->
+  <rect x="56" y="44" width="424" height="30" rx="15" fill="#08231b" stroke="#1d4f3f"/>
   <circle class="pulse" cx="74" cy="59" r="4.5" fill="#34d399"/>
-  <text x="88" y="64" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.6" fill="#a9b8d8">ОФЛАЙН · БЕЗ СЕРВЕРА · БЕЗ СЛЕЖКИ</text>
+  <text x="88" y="64" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.6" fill="#a9c8bb">ОФЛАЙН · БЕЗ СЕРВЕРА · БЕЗ СЛЕЖКИ</text>
 
-  <text x="56" y="148" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="66" font-weight="800" letter-spacing="-1.5" fill="url(#title)">ru-validators</text>
-  <text x="58" y="190" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="18.5" font-weight="600" fill="#dbe4ff">Валидатор реквизитов · конструктор обращений · карманный набор</text>
-  <text x="58" y="222" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" fill="#8d9cbd">Открыл файл — и всё работает. Один HTML-файл, ноль зависимостей, ноль сетевых запросов.</text>
+  <text x="56" y="146" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5" fill="url(#title)">ru-validators</text>
+  <text x="58" y="188" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="18.5" font-weight="600" fill="#d8efe4">Проверка реквизитов по контрольным суммам</text>
+  <text x="58" y="220" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#8fb8a8">Конструктор обращений, CLI и библиотека. Один HTML-файл, ноль зависимостей.</text>
+  <text x="58" y="244" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" fill="#5f8676">$ node bin/ru-valid.js 7707083893 044525225</text>
+  <rect class="blink" x="438" y="233" width="2" height="14" fill="#34d399"/>
 
-  <!-- правая часть: карточка проверки -->
-  <g class="card">
-    <rect x="748" y="46" width="396" height="188" rx="20" fill="#0e1528" stroke="#2a3554"/>
-    <rect x="748" y="46" width="396" height="188" rx="20" fill="url(#glow2)" opacity="0.55"/>
-    <text x="772" y="80" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2" fill="#8d9cbd">ПРОВЕРКА РЕКВИЗИТОВ</text>
-    <text x="1120" y="80" text-anchor="end" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" fill="#5b6b8f">локально</text>
+  <!-- правая часть: документ-заключение со штампом -->
+  <rect x="712" y="30" width="432" height="228" rx="16" fill="#03140e" opacity="0.6"/>
+  <rect x="712" y="24" width="432" height="228" rx="16" fill="#fbfdf9" stroke="#d9e6de"/>
+  <text x="736" y="60" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="#5b6470">ЗАКЛЮЧЕНИЕ ПРОВЕРКИ</text>
+  <text x="1120" y="60" text-anchor="end" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" fill="#8a94a6">локально</text>
+  <line x1="736" y1="72" x2="1120" y2="72" stroke="#dfe7e2"/>
 
-    <g class="row1">
-      <rect x="772" y="98" width="348" height="32" rx="9" fill="#111a30"/>
-      <text x="786" y="119" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14.5" fill="#dbe4ff">ИНН 7707083893</text>
-      <circle cx="1092" cy="114" r="10" fill="#123a2b" stroke="#34d399"/>
-      <path d="M1087 114l3.6 3.6 6.5-7" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <rect x="736" y="82" width="384" height="30" rx="8" fill="#eef4ef"/>
+    <text x="748" y="102" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" fill="#1c2530">ИНН 7707083893</text>
+    <g class="chk1">
+      <circle cx="1040" cy="97" r="10" fill="#e6f6ec" stroke="#0f7a3d"/>
+      <path d="M1035.6 97l3.5 3.5 6.6-7" fill="none" stroke="#0f7a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <g class="row2">
-      <rect x="772" y="138" width="348" height="32" rx="9" fill="#111a30"/>
-      <text x="786" y="159" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14.5" fill="#dbe4ff">ОГРН 1027700132195</text>
-      <circle cx="1092" cy="154" r="10" fill="#123a2b" stroke="#34d399"/>
-      <path d="M1087 154l3.6 3.6 6.5-7" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <rect x="736" y="118" width="384" height="30" rx="8" fill="#eef4ef"/>
+    <text x="748" y="138" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" fill="#1c2530">ОГРН 1027700132195</text>
+    <g class="chk2">
+      <circle cx="1040" cy="133" r="10" fill="#e6f6ec" stroke="#0f7a3d"/>
+      <path d="M1035.6 133l3.5 3.5 6.6-7" fill="none" stroke="#0f7a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <g class="row3">
-      <rect x="772" y="178" width="348" height="32" rx="9" fill="#111a30"/>
-      <text x="786" y="199" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14.5" fill="#dbe4ff">СНИЛС 112-233-445 95</text>
-      <circle cx="1092" cy="194" r="10" fill="#123a2b" stroke="#34d399"/>
-      <path d="M1087 194l3.6 3.6 6.5-7" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <rect x="736" y="154" width="384" height="30" rx="8" fill="#eef4ef"/>
+    <text x="748" y="174" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" fill="#1c2530">СНИЛС 112-233-445 95</text>
+    <g class="chk3">
+      <circle cx="1040" cy="169" r="10" fill="#e6f6ec" stroke="#0f7a3d"/>
+      <path d="M1035.6 169l3.5 3.5 6.6-7" fill="none" stroke="#0f7a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g>
+    <rect x="736" y="190" width="384" height="30" rx="8" fill="#fdecea"/>
+    <text x="748" y="210" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" fill="#a3241c">ИНН 7707083894</text>
+    <g class="chk4">
+      <circle cx="1040" cy="205" r="10" fill="#fdecea" stroke="#b42318"/>
+      <path d="M1035.5 205l9-4.5M1044.5 205l-9-4.5" fill="none" stroke="#b42318" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <text x="748" y="240" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#b42318">Контрольная сумма не сошлась: ожидалась 3, указана 4</text>
+  </g>
+
+  <!-- круглый штамп «ПРОВЕРЕНО» -->
+  <g transform="rotate(-12 1112 196)">
+    <g class="stamp">
+      <circle cx="1112" cy="196" r="44" fill="none" stroke="#059669" stroke-width="3" opacity="0.9"/>
+      <circle cx="1112" cy="196" r="36" fill="none" stroke="#059669" stroke-width="1.2"/>
+      <text font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="8.4" font-weight="700" letter-spacing="0.9" fill="#047857">
+        <textPath href="#stampArc" startOffset="50%" text-anchor="middle">ru-validators</textPath>
+      </text>
+      <text x="1112" y="200" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" letter-spacing="1" fill="#047857">ПРОВЕРЕНО</text>
+      <line x1="1088" y1="206" x2="1136" y2="206" stroke="#059669" stroke-width="0.8" opacity="0.7"/>
+      <text x="1112" y="219" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="7.5" font-weight="700" letter-spacing="1.6" fill="#047857">ОФЛАЙН</text>
     </g>
   </g>
 
   <!-- нижняя строка -->
   <g clip-path="url(#stripClip)">
-    <rect x="56" y="262" width="1088" height="40" rx="12" fill="#070b16" opacity="0.85"/>
-    <text x="76" y="288" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.4" fill="#8fa0c4">ИНН · ОГРН · ОГРНИП · СНИЛС · БИК · расчётный счёт · заявления · претензии · жалобы · пароли · даты · конвертер · проценты · НДС · заметки</text>
+    <rect x="56" y="262" width="1088" height="40" rx="12" fill="#02100c" opacity="0.85"/>
+    <text x="76" y="288" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.4" fill="#8fb8a8">ИНН · ОГРН · ОГРНИП · СНИЛС · БИК · расчётный счёт · заявления · претензии · жалобы · CLI · JSON · библиотека · один HTML-файл</text>
     <rect class="sweep" x="-220" y="262" width="220" height="40" fill="url(#sweepGrad)"/>
   </g>
 </svg>
